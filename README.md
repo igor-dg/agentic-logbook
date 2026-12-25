@@ -2156,10 +2156,14 @@ You are free to:
 Under the following terms:
 
 - **Attribution:** you must give appropriate credit, provide a link to the license and indicate if changes were made. You may do so in any reasonable manner, without suggesting that the licensor endorses you or your use.
-- **NonCommercial:** you may not use the material for commercial purposes.
-- **ShareAlike:** if you remix, transform or build upon the material, you must distribute your contributions under the same license as the original.
+- **NonCommercial:** you may not use the material for commercial purposes, apart from the professional use expressly permitted below.
+- **ShareAlike:** if you share an adapted version of the material, you must do so under the same license as the original. You do not have to publish your private logbook or the changes you make for your own use.
 
 No additional restrictions: you may not apply legal terms or technological measures that legally restrict others from doing anything the license permits.
+
+**Professional use is welcome.** You may use Logbook in your own work, whether you are self-employed or part of a company, public body or other organisation. This includes paid work for your clients, and adapting and installing it within your own organisation. The author grants this permission in addition to the license.
+
+**Selling Logbook is not permitted.** Without the author's written agreement, you may not sell Logbook or an adapted version, include it in a paid product, or charge others for installing, configuring, hosting or maintaining it.
 
 The non-commercial condition applies to recipients of this document. The original author retains the right to commercialise their own future versions, since the license is non-exclusive and does not irrevocably restrict the author's own use.
 
