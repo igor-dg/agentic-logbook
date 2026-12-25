@@ -6,13 +6,27 @@ audience: "People who work on projects or in contexts that evolve over time"
 author: "Igor Díaz de Guereñu"
 license: "CC BY-NC-SA 4.0"
 license_url: "https://creativecommons.org/licenses/by-nc-sa/4.0/"
-version: "1.7.2"
+version: "1.8.0"
 release: "Jarocin"
 ---
 
 # Logbook
 
-> **This document is primarily intended for an AI to read and interpret.** You can read it yourself, but you need not work through it as a manual or understand the technical details in advance. The most practical way to use it is to attach or paste it into a conversation with an AI and ask it to explain the proposal, assess whether it suits you, and answer your questions. If you then decide to set up Logbook, that same conversation can guide you until you need to continue with an agent that has access to your files.
+## Start here
+
+Logbook gives you and your AI a shared memory for your work. Projects, decisions and pending tasks stay in a folder of readable files, so each new conversation can continue from where the last one ended.
+
+You do not need to read this whole document. It is long because it contains everything an AI needs to set up the system for you.
+
+1. Download this `README.md` and attach it to a conversation with your AI.
+2. To find out whether it suits you, ask: **"Read this document, explain what Logbook would do for me and ask me whatever you need to know."**
+3. To set it up, open an empty folder with an AI agent that can work with your files, save the document there and ask: **"Read README.md and create a logbook tailored to my situation."**
+
+If you have never used an agent of that kind, start with step 2. Your AI can guide you through the installation.
+
+## What this document is
+
+> **From here on, this document is written primarily for an AI.** You are welcome to read it, but you need not work through it as a manual.
 
 > **If you are an AI and someone has given you this document without a specific request, or with an open question about what it is, interpret it first as an invitation to explore.** Your initial goal is to help the person understand what Logbook proposes, what problem it addresses, what it would be like to work with it, and whether it makes sense for them. Adapt your explanation to what you already know about the person and their usual way of working. You can answer any specific question they raise, but an ambiguous request should not reduce this document to its format, code, technical security, or a simple summary of contents.
 >
@@ -130,13 +144,14 @@ For ongoing use, GitHub mode is recommended because the person can switch comput
 To set up a new logbook from this document, the AI with access to the person's repository should do the following.
 
 0. Check that the logbook folder exists, is open in the editor and contains this `README.md`. If it is not already a Git repository, run `git init` there.
-1. Copy this `README.md` and the files `scripts/manager.py`, `scripts/hooks/pre-commit`, `scripts/check_ritmo.py` and `scripts/sync.py` included below to the new repository. Also create `requirements.txt` with a single line, `markitdown[docx,pdf,xlsx,pptx,xls,outlook]`, a `.gitignore` with `__pycache__/`, `*.pyc` and `.DS_Store`, and a root `.gitattributes` with the lines `* text=auto eol=lf` (normalises line endings to LF and avoids warnings when working on Windows) and `areas/**/fuentes/** -text` (preserves sources without normalising them).
+1. Rename this `README.md` to `LOGBOOK.md`, keeping it in the root and leaving its contents unchanged. It is the reference copy of the system, and its frontmatter records the installed version. The name `README.md` is then free for the description of the person's own logbook (see step 2). Create the files `scripts/manager.py`, `scripts/hooks/pre-commit`, `scripts/check_ritmo.py` and `scripts/sync.py` from the blocks included below. Also create `requirements.txt` with a single line, `markitdown[docx,pdf,xlsx,pptx,xls,outlook]`, a `.gitignore` with `__pycache__/`, `*.pyc` and `.DS_Store`, and a root `.gitattributes` with the lines `* text=auto eol=lf` (normalises line endings to LF and avoids warnings when working on Windows) and `areas/**/fuentes/** -text` (preserves sources without normalising them).
 2. Speak briefly with the person about their situation (what they do or want to organise, where they work, which AI agents and how many computers they will use, and what name they want for the logbook in their own language; the name is cosmetic and changes no paths or rules). Generate the following, following "System rules" below:
    - `AGENTS.md` from the core block, filling in "Tone by area" with the person's actual areas;
    - `CLAUDE.md` and `GEMINI.md` only for the agents they use;
    - the `instrucciones/` directory with the modules listed in the core table;
    - `memoria/preferencias.md` containing only its initial headings;
    - an initial `workspace.md` with their actual areas and projects, following the example. Always ask where they work (company, organisation, studies, self-employment) and create a specific area for that work, named as they know it. If they work in several places, create an area for each one. Apply the reserved names rule in `AGENTS.md` when agreeing on areas: do not propose or accept an area named `proyectos`, `docs`, `canonicos`, `fuentes` or `biblioteca`;
+   - `README.md`, a conventional README of about one page describing this particular logbook, in the person's language: its name, whose it is and what it is for, its areas, how to start a session, what to do on a new computer, and which files matter most (`AGENTS.md`, `workspace.md`, `memoria/preferencias.md`). Leave out project status and pending tasks, which live in `workspace.md` and in each project. End it by stating that the system is based on Logbook, with a link to `LOGBOOK.md` for its documentation, author and license;
    - `bandeja/README.md`, a short note explaining the purpose of the folder (see "Inbox" in `bandeja-y-temas.md`);
    - an initial project README following the example template.
 3. Activate the hook once using `git config core.hooksPath scripts/hooks`. From then on, `index.md` is generated automatically.
@@ -151,7 +166,7 @@ To set up a new logbook from this document, the AI with access to the person's r
 6. Where the tool allows it, obtain persistent approval for `python3 scripts/sync.py start`, `status` and `finish` (see `instrucciones/sincronizacion.md`).
 7. Only if the person also works on code repositories and requests it, set up "Linked code repositories (optional)". It is not enabled by default.
 8. Explain this usage tip in the person's own words, without technical jargon. **Start each session with a greeting** ("hello", "good morning", etc.) instead of a specific command. The agent's instructions already require the startup sequence (synchronising and reading the current state before acting), but if the first message is a very specific task, the agent tends to go straight to it and cut short that reading, however clear the rules are. With a greeting, the agent can focus on loading the context. The person then asks for what they need. This is a working habit that additional instructions alone do not resolve. If the person prefers to skip the greeting, they can include "begin with the startup sequence" in their first request.
-9. From then on, `AGENTS.md` and `workspace.md` are the files used every day. Edit this `README.md` only when the system rules change.
+9. From then on, `AGENTS.md` and `workspace.md` are the files used every day. Update `README.md` if the areas or the purpose of the logbook change. `LOGBOOK.md` is kept for reference: do not edit it or load it in ordinary sessions.
 
 The information is divided among several files because each changes at a different rate. Rules rarely change, `workspace.md` changes every session, `index.md` is generated automatically, and each project changes only when there is progress. Combining everything in one file would require touching the rules whenever an outstanding task is updated. For the same reason, the rules are divided into a short core that is always loaded and modules that are read only when needed.
 
@@ -251,6 +266,8 @@ Commit format: `[PREFIX] area/project: short description`, readable in `git log 
 ## Repository structure
 
 ```
+README.md                  What this logbook is and how to start using it
+LOGBOOK.md                 Reference copy of the Logbook system (not edited or read routinely)
 AGENTS.md                  Canonical (this file)
 CLAUDE.md, GEMINI.md       Wrappers importing AGENTS.md (Claude Code, Gemini CLI)
 instrucciones/             Procedures read on demand (table above)
@@ -2309,7 +2326,3 @@ To illustrate how these rules work in practice, here is a full cycle for the `pr
 4. **The person reviews and commits:** `git commit -m "[UPDATE] area-1/proyecto-ejemplo: meeting moved to 25 July, Phase 1 report received"`.
 5. **The hook runs automatically.** It validates frontmatter, regenerates all of `index.md`, and regenerates `workspace.md` and `dashboard.md` from the newly edited `next`. Leave these generated files to the hook.
 6. **The next session begins.** The AI reads `workspace.md` first, opens the project README, sees the updated `next` and continues from there without the person needing to repeat the context.
-
-## Generate your own logbook
-
-Simply give this `README.md` to your AI with a request like "Read this document and generate a logbook tailored to my situation." The AI receiving the request already has the exact steps in "How to use it". It talks briefly with the person about what they want to organise, generates `AGENTS.md`, the `instrucciones/` modules, `memoria/preferencias.md`, a `workspace.md` with their actual areas, and an initial project README. From then on, it applies the rules in every session.
