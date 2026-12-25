@@ -92,6 +92,13 @@ The system requires an agent with access to the repository's file system, termin
 
 If the reader is unfamiliar with these tools, use the explanations in "If you have just been given this document" above.
 
+## Cost and local models
+
+Two short reports describe how Logbook behaves in practice. They are optional reading, and setting up a logbook does not require them.
+
+- [What does Logbook cost an agent?](https://github.com/igor-dg/agentic-logbook/blob/main/docs/logbook-agent-cost.md) measures the context taken up by the rules, how it grows during a session and how to keep it down.
+- [Can Logbook run on a local model?](https://github.com/igor-dg/agentic-logbook/blob/main/docs/logbook-local-models.md) summarises our tests with models running on a desktop computer, what worked and what remains to be shown.
+
 ## Where the logbook lives
 
 The logbook is a normal folder of Markdown documents managed by Git. It can be used in two ways.
