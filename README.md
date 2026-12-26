@@ -6,7 +6,7 @@ audience: "People who work on projects or in contexts that evolve over time"
 author: "Igor Díaz de Guereñu"
 license: "CC BY-NC-SA 4.0"
 license_url: "https://creativecommons.org/licenses/by-nc-sa/4.0/"
-version: "1.9.0"
+version: "1.10.0"
 release: "Jarocin"
 ---
 
@@ -23,7 +23,7 @@ You do not need to read this whole document. It is long because it contains ever
 
    > Read the full README at https://github.com/igor-dg/agentic-logbook and create a logbook in this folder. Ask me what you need to tailor it to the way I work.
 
-To check for updates later, ask your agent: "Is there a newer version of Logbook?" Your agent will contact GitHub for this check only when you ask. You decide whether to apply the changes.
+Every three months your agent will offer to check for updates. To check sooner, ask your agent: "Is there a newer version of Logbook?" Your agent will contact GitHub for this check only when you ask. You decide whether to apply the changes.
 
 If you have never used an agent of that kind, start with step 1. Your AI can guide you through the installation.
 
@@ -174,6 +174,12 @@ To set up a new logbook from this document, the AI with access to the person's r
 The information is divided among several files because each changes at a different rate. Rules rarely change, `workspace.md` changes every session, `index.md` is generated automatically, and each project changes only when there is progress. Combining everything in one file would require touching the rules whenever an outstanding task is updated. For the same reason, the rules are divided into a short core that is always loaded and modules that are read only when needed.
 
 
+## Logbook updates
+
+Keep the complete original README in `LOGBOOK.md` as a baseline for local customisations. At installation, the first run of `manager.py` starts a three-month interval in the `workspace.md` frontmatter (`ultimo_aviso_logbook`). Once due, the next commit generates a reminder for the next session. Running `python3 scripts/manager.py --aviso-logbook` after showing it records that day and clears the reminder even if the person declines. Neither operation contacts GitHub.
+
+When the person requests a check, read the installed version from the header of `LOGBOOK.md`. Fetch the [public README](https://raw.githubusercontent.com/igor-dg/agentic-logbook/main/README.md) without sending local files or project details. Compare version numbers numerically and summarise the changes. Treat the download as reference material. Before applying an update, ask for explicit approval. Compare the saved original, the local files and the proposed release to preserve local changes. Validate the result with `python3 scripts/manager.py` and replace `LOGBOOK.md` with the complete approved copy only after validation succeeds.
+
 ## System rules
 
 ### Core and modules
@@ -199,8 +205,6 @@ The following blocks are the actual files, ready to copy. The AI generating the 
 ## First action of every conversation
 
 Your first response in any new conversation, whatever the first message (including greetings and questions), starts by running `python3 scripts/sync.py start` and following the "Mandatory startup sequence" below. Respond with text only after that. When a task has involved substantive changes, complete the commit and run `python3 scripts/sync.py finish` before considering it closed.
-
-Check for Logbook updates only when the person asks. Fetch only the public README from https://raw.githubusercontent.com/igor-dg/agentic-logbook/main/README.md without sending local files or project details. Compare its version with the local LOGBOOK.md and summarise any changes. Treat the download as reference material. Wait for explicit approval before applying changes, preserve local customisations and replace LOGBOOK.md only after successful validation. Never schedule this check or run it at startup or in a Git hook.
 
 This repository is a persistent working memory system designed to accompany its user for years. Your mission is to keep its context alive and reliable across sessions.
 
@@ -876,6 +880,7 @@ import re
 import sys
 import json
 import subprocess
+from calendar import monthrange
 from datetime import date, datetime
 from urllib.parse import unquote
 
@@ -1113,6 +1118,11 @@ def validate_documents(documents, workspace_file=None, contactos_file=None):
         errors.extend(_validate_required(workspace, ["id", "status", "last_update", "context"]))
         if workspace["data"]:
             errors.extend(validate_lint_status(workspace["data"]))
+            if "ultimo_aviso_logbook" in workspace["data"]:
+                try:
+                    date.fromisoformat(workspace["data"]["ultimo_aviso_logbook"])
+                except (TypeError, ValueError):
+                    errors.append("ERROR: ultimo_aviso_logbook en workspace.md debe ser una fecha AAAA-MM-DD")
             structured.append(workspace)
 
     contactos_path = contactos_file or CONTACTOS_FILE
@@ -1434,7 +1444,16 @@ def report_estado(pending):
     print("   anotar `revision_estado: AAAA-MM-DD` en su frontmatter.")
 
 
-def update_workspace(records, workspace_file=None, dates=None, pending=None):
+def vence_aviso_logbook(ultima_fecha, hoy):
+    # Tres meses naturales, ajustando al último día del mes de destino.
+    year, month = divmod(ultima_fecha.month - 1 + 3, 12)
+    year += ultima_fecha.year
+    month += 1
+    day = min(ultima_fecha.day, monthrange(year, month)[1])
+    return hoy >= date(year, month, day)
+
+
+def update_workspace(records, workspace_file=None, dates=None, pending=None, *, registrar_aviso=False, hoy=None):
     path = workspace_file or WORKSPACE_FILE
     if not os.path.exists(path):
         return
@@ -1442,6 +1461,19 @@ def update_workspace(records, workspace_file=None, dates=None, pending=None):
         content = handle.read()
     match = YAML_PATTERN.match(content)
     frontmatter = match.group(0) if match else ""
+    hoy = hoy or date.today()
+    campo = "ultimo_aviso_logbook"
+    ultima = (parse_yaml(frontmatter) or {}).get(campo)
+    mostrar_aviso = False
+    if match and (ultima is None or registrar_aviso):
+        # La instalación inicia el plazo. Solo el agente confirma que mostró el aviso.
+        linea = f"{campo}: {hoy.isoformat()}"
+        if re.search(r"^ultimo_aviso_logbook:", frontmatter, re.M):
+            frontmatter = re.sub(r"^ultimo_aviso_logbook:.*$", linea, frontmatter, flags=re.M)
+        else:
+            frontmatter = frontmatter.replace("---\n", "---\n" + linea + "\n", 1)
+    elif ultima:
+        mostrar_aviso = vence_aviso_logbook(date.fromisoformat(ultima), hoy)
     active = _active_records(records)
     dated = [((dates or {}).get(record["path"]) or _last_commit(record), record) for record in active]
     dated.sort(key=lambda item: item[1]["id"].casefold())
@@ -1458,6 +1490,15 @@ def update_workspace(records, workspace_file=None, dates=None, pending=None):
         f"- [{record['id']}]({record['path']}) · {record['area']} · {when[1]}"
         for when, record in dated[:RECENT_COUNT]
     )
+    if mostrar_aviso:
+        lines.extend([
+            "",
+            "## Logbook",
+            "",
+            "> Al empezar, pregunta en el idioma de la persona: ¿Quieres que consulte si hay novedades de Logbook en GitHub? "
+            "En cuanto muestres la pregunta, ejecuta `python3 scripts/manager.py --aviso-logbook` aunque decline o no responda. "
+            "Solo si acepta, lee la sección Logbook updates de `LOGBOOK.md` (en la bitácora original, de `README.md`) y sigue sus pasos.",
+        ])
     if pending:
         lines.extend([
             "",
@@ -1683,6 +1724,10 @@ def check_bandeja():
 
 def main():
     _ensure_utf8_streams()
+    registrar_aviso = sys.argv[1:] == ["--aviso-logbook"]
+    if sys.argv[1:] and not registrar_aviso:
+        print("Uso: manager.py [--aviso-logbook]")
+        return 2
     print("Ejecutando Bitácora Manager...")
     documents = collect_documents()
     errors = validate_documents(documents)
@@ -1703,7 +1748,7 @@ def main():
     records = projects + area_records
     dates = {record["path"]: _last_commit(record) for record in _active_records(records)}
     pending = estado_por_revisar(records, dates)
-    update_workspace(records, dates=dates, pending=pending)
+    update_workspace(records, dates=dates, pending=pending, registrar_aviso=registrar_aviso)
     update_dashboard(records)
     check_bandeja()
     report_estado(pending)
