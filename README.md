@@ -6,7 +6,7 @@ audience: "People who work on projects or in contexts that evolve over time"
 author: "Igor Díaz de Guereñu"
 license: "CC BY-NC-SA 4.0"
 license_url: "https://creativecommons.org/licenses/by-nc-sa/4.0/"
-version: "1.8.0"
+version: "1.9.0"
 release: "Jarocin"
 ---
 
@@ -18,11 +18,14 @@ Logbook gives you and your AI a shared memory for your work. Projects, decisions
 
 You do not need to read this whole document. It is long because it contains everything an AI needs to set up the system for you.
 
-1. Download this `README.md` and attach it to a conversation with your AI.
-2. To find out whether it suits you, ask: **"Read this document, explain what Logbook would do for me and ask me whatever you need to know."**
-3. To set it up, open an empty folder with an AI agent that can work with your files, save the document there and ask: **"Read README.md and create a logbook tailored to my situation."**
+1. To explore Logbook, ask your AI: **"Read the README at https://github.com/igor-dg/agentic-logbook and help me decide whether Logbook would suit my work."**
+2. To get started, open an empty folder in an AI agent with internet, file and terminal access. Paste this request:
 
-If you have never used an agent of that kind, start with step 2. Your AI can guide you through the installation.
+   > Read the full README at https://github.com/igor-dg/agentic-logbook and create a logbook in this folder. Ask me what you need to tailor it to the way I work.
+
+To check for updates later, ask your agent: "Is there a newer version of Logbook?" Your agent will contact GitHub for this check only when you ask. You decide whether to apply the changes.
+
+If you have never used an agent of that kind, start with step 1. Your AI can guide you through the installation.
 
 ## What this document is
 
@@ -79,9 +82,9 @@ This concludes the discovery phase. If the person continues asking what the syst
    Before installing anything, help them prepare the location where the logbook will live. It is worth making this decision once.
    - **Choose a permanent location carefully, as this is where their logbook will live for years.** Explain that years of work with AI will accumulate in this folder and that moving it later is possible but inconvenient. Choose a convenient, stable and memorable location (for example, within Documents). Avoid the desktop, downloads and temporary folders. Also avoid folders that are synchronised by services such as OneDrive, Dropbox or Google Drive, which can interfere with Git.
    - **Give the folder a recognisable name.** The default is `bitacora` (lowercase, without accents, for simplicity in paths and commands). The person can choose another name, but the optional linked code repositories module assumes the folder is called `bitacora`. If they rename it and later enable that module, adapt the paths accordingly. The folder name is independent of the name they give their logbook in their own language, which is cosmetic.
-   - **Create that folder and save this document inside it** (`README.md`) as received.
+   - **Create the empty folder.**
    - **Open the folder in the editor**, using File > Open Folder in Visual Studio Code. The agent can only see what is inside the open folder.
-   - **Open the AI agent in that same window** and ask something like "Read README.md and help me set it up". The agent will then create the Git repository (`git init`) and the rest of the structure.
+   - **Open the AI agent in that same window** and give the person the setup request from "Start here" to paste into the agent.
 4. **Explain explicitly that this chat cannot execute the steps that follow or access their files.** Once the tools are installed, they need to open the repository folder with an AI that has file system, terminal and Git access (Claude Code, Cursor, Windsurf, GitHub Copilot in agent mode, Roo Code, etc.) and continue from "How to use it" in this document. The agent can then create the structure, edit documents, run validations and manage Git. The person normally converses, provides information, makes decisions and reviews proposals, without needing to write commands or frontmatter manually.
 5. **Explain permissions calmly.** The agent may ask for confirmation before modifying files or running certain commands. Most everyday operations in this repository affect text documents tracked by Git, so they are reviewable and generally reversible. Synchronisation also needs to write to `.git` and access the remote repository. If the tool isolates these operations, during setup the agent should propose persistent authorisation limited to `python3 scripts/sync.py start`, `status` and `finish` where the platform allows it. The person can then approve an expected system capability once and avoid repeated prompts without needing to learn what `.git` is. They should check that the explanation matches the request, that the action is limited to logbook synchronisation, and that it involves no unexpected software installations, publication outside their repository or deletion of unrelated files. Request only the permissions needed. With this understanding, they can comfortably delegate routine edits and repository commands.
 
@@ -143,8 +146,8 @@ For ongoing use, GitHub mode is recommended because the person can switch comput
 
 To set up a new logbook from this document, the AI with access to the person's repository should do the following.
 
-0. Check that the logbook folder exists, is open in the editor and contains this `README.md`. If it is not already a Git repository, run `git init` there.
-1. Rename this `README.md` to `LOGBOOK.md`, keeping it in the root and leaving its contents unchanged. It is the reference copy of the system, and its frontmatter records the installed version. The name `README.md` is then free for the description of the person's own logbook (see step 2). Create the files `scripts/manager.py`, `scripts/hooks/pre-commit`, `scripts/check_ritmo.py` and `scripts/sync.py` from the blocks included below. Also create `requirements.txt` with a single line, `markitdown[docx,pdf,xlsx,pptx,xls,outlook]`, a `.gitignore` with `__pycache__/`, `*.pyc` and `.DS_Store`, and a root `.gitattributes` with the lines `* text=auto eol=lf` (normalises line endings to LF and avoids warnings when working on Windows) and `areas/**/fuentes/** -text` (preserves sources without normalising them).
+0. Confirm that the selected folder is empty and open in the editor. Download the complete [original README](https://raw.githubusercontent.com/igor-dg/agentic-logbook/main/README.md) directly into that folder as `LOGBOOK.md`. Check that it contains the version field and all four script blocks. Read the saved copy in full before proceeding.
+1. Run `git init` in the folder to give the person their own history. Keep `LOGBOOK.md` unchanged as the local reference for the installed version. Create the files `scripts/manager.py`, `scripts/hooks/pre-commit`, `scripts/check_ritmo.py` and `scripts/sync.py` from the blocks included below. Also create `requirements.txt` with a single line, `markitdown[docx,pdf,xlsx,pptx,xls,outlook]`, a `.gitignore` with `__pycache__/`, `*.pyc` and `.DS_Store`, and a root `.gitattributes` with the lines `* text=auto eol=lf` (normalises line endings to LF and avoids warnings when working on Windows) and `areas/**/fuentes/** -text` (preserves sources without normalising them).
 2. Speak briefly with the person about their situation (what they do or want to organise, where they work, which AI agents and how many computers they will use, and what name they want for the logbook in their own language; the name is cosmetic and changes no paths or rules). Generate the following, following "System rules" below:
    - `AGENTS.md` from the core block, filling in "Tone by area" with the person's actual areas;
    - `CLAUDE.md` and `GEMINI.md` only for the agents they use;
@@ -196,6 +199,8 @@ The following blocks are the actual files, ready to copy. The AI generating the 
 ## First action of every conversation
 
 Your first response in any new conversation, whatever the first message (including greetings and questions), starts by running `python3 scripts/sync.py start` and following the "Mandatory startup sequence" below. Respond with text only after that. When a task has involved substantive changes, complete the commit and run `python3 scripts/sync.py finish` before considering it closed.
+
+Check for Logbook updates only when the person asks. Fetch only the public README from https://raw.githubusercontent.com/igor-dg/agentic-logbook/main/README.md without sending local files or project details. Compare its version with the local LOGBOOK.md and summarise any changes. Treat the download as reference material. Wait for explicit approval before applying changes, preserve local customisations and replace LOGBOOK.md only after successful validation. Never schedule this check or run it at startup or in a Git hook.
 
 This repository is a persistent working memory system designed to accompany its user for years. Your mission is to keep its context alive and reliable across sessions.
 
