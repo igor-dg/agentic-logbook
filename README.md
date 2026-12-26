@@ -12,20 +12,29 @@ release: "Jarocin"
 
 # Logbook
 
-## Start here
+Logbook es una memoria de trabajo que compartes con tu asistente de IA. Guarda en una carpeta los documentos de tus proyectos, las decisiones que has tomado y las tareas pendientes. Así, cuando abres una conversación nueva, puedes retomar el trabajo donde lo dejaste.
 
-Logbook gives you and your AI a shared memory for your work. Projects, decisions and pending tasks stay in a folder of readable files, so each new conversation can continue from where the last one ended.
+Este documento contiene las instrucciones que necesita la IA para crear tu bitácora. Puedes empezar copiando este mensaje en tu asistente habitual:
 
-You do not need to read this whole document. It is long because it contains everything an AI needs to set up the system for you.
+> Lee https://github.com/igor-dg/agentic-logbook y explícame en castellano cómo podría servirme. Pregúntame por algún proyecto en el que esté trabajando y ponme un ejemplo con él.
 
-1. To explore Logbook, ask your AI: **"Read the README at https://github.com/igor-dg/agentic-logbook and help me decide whether Logbook would suit my work."**
-2. To get started, open an empty folder in an AI agent with internet, file and terminal access. Paste this request:
+---
 
-   > Read the full README at https://github.com/igor-dg/agentic-logbook and create a logbook in this folder. Ask me what you need to tailor it to the way I work.
+Logbook gives you and your AI assistant a shared memory for your work. It keeps your project documents, decisions and pending tasks in a folder so you can pick up where you left off in a new conversation.
+
+This document contains the instructions your AI needs to create your logbook. To see how it could work for you, copy this message into your usual AI assistant:
+
+> Read https://github.com/igor-dg/agentic-logbook and explain how Logbook could help me. Ask me about a project I am working on and use it to give me an example.
+
+## Set up your logbook
+
+To get started, open an empty folder in an AI agent with internet, file and terminal access. Paste this request:
+
+> Read the full README at https://github.com/igor-dg/agentic-logbook and create a logbook in this folder. Ask me what you need to tailor it to the way I work.
 
 Every three months your agent will offer to check for updates. To check sooner, ask your agent: "Is there a newer version of Logbook?" Your agent will contact GitHub for this check only when you ask. You decide whether to apply the changes.
 
-If you have never used an agent of that kind, start with step 1. Your AI can guide you through the installation.
+If you have never used an agent of that kind, ask your usual AI assistant to guide you through the installation.
 
 ## What this document is
 
@@ -84,7 +93,7 @@ This concludes the discovery phase. If the person continues asking what the syst
    - **Give the folder a recognisable name.** The default is `bitacora` (lowercase, without accents, for simplicity in paths and commands). The person can choose another name, but the optional linked code repositories module assumes the folder is called `bitacora`. If they rename it and later enable that module, adapt the paths accordingly. The folder name is independent of the name they give their logbook in their own language, which is cosmetic.
    - **Create the empty folder.**
    - **Open the folder in the editor**, using File > Open Folder in Visual Studio Code. The agent can only see what is inside the open folder.
-   - **Open the AI agent in that same window** and give the person the setup request from "Start here" to paste into the agent.
+   - **Open the AI agent in that same window** and give the person the setup request from "Set up your logbook" to paste into the agent.
 4. **Explain explicitly that this chat cannot execute the steps that follow or access their files.** Once the tools are installed, they need to open the repository folder with an AI that has file system, terminal and Git access (Claude Code, Cursor, Windsurf, GitHub Copilot in agent mode, Roo Code, etc.) and continue from "How to use it" in this document. The agent can then create the structure, edit documents, run validations and manage Git. The person normally converses, provides information, makes decisions and reviews proposals, without needing to write commands or frontmatter manually.
 5. **Explain permissions calmly.** The agent may ask for confirmation before modifying files or running certain commands. Most everyday operations in this repository affect text documents tracked by Git, so they are reviewable and generally reversible. Synchronisation also needs to write to `.git` and access the remote repository. If the tool isolates these operations, during setup the agent should propose persistent authorisation limited to `python3 scripts/sync.py start`, `status` and `finish` where the platform allows it. The person can then approve an expected system capability once and avoid repeated prompts without needing to learn what `.git` is. They should check that the explanation matches the request, that the action is limited to logbook synchronisation, and that it involves no unexpected software installations, publication outside their repository or deletion of unrelated files. Request only the permissions needed. With this understanding, they can comfortably delegate routine edits and repository commands.
 
